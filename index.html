@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Ultra HD Video Enhancer</title>
+  <title>Winkit Studio • تحسين الفيديو</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #09090b;
       color: #fff;
       display: flex;
@@ -18,46 +19,139 @@
     }
     .box {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: #141418;
       border: 1px solid #27272a;
-      border-radius: 18px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 22px;
       text-align: center;
     }
-    h1 { font-size: 22px; margin: 0 0 8px; }
-    p { color: #a1a1aa; font-size: 14px; margin: 0 0 20px; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p.sub { color: #a1a1aa; font-size: 13px; margin: 0 0 18px; }
     input[type="file"] {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       background: #1e1e24;
+      border: 1px solid #2e2e38;
       border-radius: 12px;
       color: #fff;
       margin-bottom: 14px;
-      box-sizing: border-box;
     }
-    button {
+    .section-label {
+      text-align: right;
+      font-size: 13px;
+      color: #d4d4d8;
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #2e2e38;
+      background: #1b1b22;
+      color: #e4e4e7;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    .slider-row {
+      background: #1b1b22;
+      border: 1px solid #2e2e38;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      text-align: right;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: #3b82f6; }
+    button.main-btn {
       width: 100%;
       padding: 13px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(90deg, #2563eb, #7c3aed);
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
+    button.main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .status {
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 12px;
-      background: #1e1e24;
-      border-radius: 10px;
-      font-size: 14px;
+      background: #1b1b22;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #e4e4e7;
+      line-height: 1.6;
     }
-    video {
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .timer-card {
+      background: #141418;
+      border: 1px solid #2e2e38;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+    .timer-val {
+      font-size: 15px;
+      font-weight: bold;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
+    }
+    .compare-wrap {
+      position: relative;
       width: 100%;
       margin-top: 16px;
-      border-radius: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      display: none;
+      border: 1px solid #2e2e38;
+    }
+    .compare-wrap video {
+      width: 100%;
+      display: block;
+    }
+    .compare-slider {
+      width: 100%;
+      margin-top: 10px;
       display: none;
     }
     a.dl {
@@ -69,38 +163,174 @@
       text-decoration: none;
       border-radius: 12px;
       font-weight: bold;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
   <div class="box">
-    <h1>محسّن جودة الفيديو AI Ultra HD</h1>
-    <p>اختر مقطعاً قصيراً لتحسين وضوحه وحفظه مباشرة على جهازك</p>
+    <h1>Winkit Studio • تحسين الفيديو</h1>
+    <p class="sub">اختر نمط التحسين المناسب لمقطعك وقارن النتيجة مباشرة</p>
 
     <input type="file" id="videoInput" accept="video/*" />
-    <button id="enhanceBtn">تحسين الجودة الآن</button>
 
-    <div class="status" id="statusText">بانتظار اختيار فيديو...</div>
-    <video id="previewVideo" controls></video>
-    <a id="downloadLink" class="dl" download="enhanced-video.mp4">تحميل الفيديو المحسّن</a>
+    <div class="section-label">نمط التحسين (مثل Winkit):</div>
+    <div class="modes" id="modesGroup">
+      <button type="button" class="mode-btn active" data-mode="auto">✨ تحسين تلقائي (HD)</button>
+      <button type="button" class="mode-btn" data-mode="portrait">👤 وجوه وبورتريه</button>
+      <button type="button" class="mode-btn" data-mode="night">🌙 إضاءة ليلية</button>
+      <button type="button" class="mode-btn" data-mode="game">🎮 ألعاب وأنمي</button>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-top">
+        <span>قوة التحسين (Intensity)</span>
+        <span id="intensityVal">70%</span>
+      </div>
+      <input type="range" id="intensityRange" min="20" max="100" value="70" />
+    </div>
+
+    <button type="button" class="main-btn" id="enhanceBtn">تطبيق التحسين الآن</button>
+
+    <div class="status" id="statusBox">
+      <div id="statusText">بانتظار اختيار فيديو...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="timer-grid">
+        <div class="timer-card">
+          <div>الوقت المنقضي</div>
+          <div class="timer-val" id="elapsedTime">00:00</div>
+        </div>
+        <div class="timer-card">
+          <div>الوقت المتبقي التقريبي</div>
+          <div class="timer-val" id="remainingTime">--:--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-wrap" id="compareWrap">
+      <video id="mainVideo" controls playsinline></video>
+    </div>
+    <input type="range" id="compareSlider" class="compare-slider" min="0" max="100" value="100" title="مقارنة قبل وبعد" />
+
+    <a id="downloadLink" class="dl">تحميل الفيديو المحسّن</a>
   </div>
 
   <script>
     const input = document.getElementById('videoInput');
     const btn = document.getElementById('enhanceBtn');
     const statusText = document.getElementById('statusText');
-    const previewVideo = document.getElementById('previewVideo');
+    const progressFill = document.getElementById('progressFill');
+    const elapsedTimeEl = document.getElementById('elapsedTime');
+    const remainingTimeEl = document.getElementById('remainingTime');
+    const mainVideo = document.getElementById('mainVideo');
+    const compareWrap = document.getElementById('compareWrap');
+    const compareSlider = document.getElementById('compareSlider');
     const downloadLink = document.getElementById('downloadLink');
+    const intensityRange = document.getElementById('intensityRange');
+    const intensityVal = document.getElementById('intensityVal');
+    const modeButtons = document.querySelectorAll('.mode-btn');
 
     let selectedFile = null;
+    let originalUrl = '';
+    let enhancedUrl = '';
+    let selectedMode = 'auto';
+    let timerInterval = null;
+
+    function formatTime(totalSeconds) {
+      if (!isFinite(totalSeconds) || totalSeconds < 0) return '--:--';
+      const sec = Math.ceil(totalSeconds);
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function startTimers(startTime, durationSec) {
+      stopTimers();
+      remainingTimeEl.textContent = formatTime(durationSec);
+      timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        elapsedTimeEl.textContent = formatTime(elapsed);
+        if (durationSec > 0) {
+          const rem = Math.max(0, durationSec - elapsed);
+          remainingTimeEl.textContent = formatTime(rem);
+        }
+      }, 250);
+    }
+
+    function stopTimers(finalRemaining = '00:00') {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      remainingTimeEl.textContent = finalRemaining;
+    }
+
+    modeButtons.forEach((b) => {
+      b.addEventListener('click', () => {
+        modeButtons.forEach((item) => item.classList.remove('active'));
+        b.classList.add('active');
+        selectedMode = b.dataset.mode;
+        applyLivePreviewFilter();
+      });
+    });
+
+    intensityRange.addEventListener('input', () => {
+      intensityVal.textContent = `${intensityRange.value}%`;
+      applyLivePreviewFilter();
+    });
+
+    function buildFilterString() {
+      const k = Number(intensityRange.value) / 100;
+      const presets = {
+        auto: { c: 1 + 0.14 * k, s: 1 + 0.18 * k, b: 1 + 0.03 * k },
+        portrait: { c: 1 + 0.08 * k, s: 1 + 0.12 * k, b: 1 + 0.07 * k },
+        night: { c: 1 + 0.2 * k, s: 1 + 0.22 * k, b: 1 + 0.16 * k },
+        game: { c: 1 + 0.22 * k, s: 1 + 0.3 * k, b: 1 + 0.05 * k },
+      };
+      const p = presets[selectedMode] || presets.auto;
+      return `contrast(${p.c.toFixed(2)}) saturate(${p.s.toFixed(2)}) brightness(${p.b.toFixed(2)})`;
+    }
+
+    function applyLivePreviewFilter() {
+      mainVideo.style.filter = buildFilterString();
+    }
+
+    compareSlider.addEventListener('input', () => {
+      if (!originalUrl || !enhancedUrl) return;
+      const val = Number(compareSlider.value);
+      mainVideo.src = val >= 50 ? enhancedUrl : originalUrl;
+      mainVideo.style.filter = val >= 50 ? buildFilterString() : 'none';
+      statusText.textContent = val >= 50
+        ? `معاينة: بعد التحسين (${val}%)`
+        : `معاينة: الفيديو الأصلي (${val}%)`;
+    });
+
+    function getSupportedMimeType() {
+      const types = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+      return types.find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
+    }
 
     input.addEventListener('change', (e) => {
-      selectedFile = e.target.files[0];
+      selectedFile = e.target.files?.[0] || null;
       if (!selectedFile) return;
-      previewVideo.src = URL.createObjectURL(selectedFile);
-      previewVideo.style.display = 'block';
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      originalUrl = URL.createObjectURL(selectedFile);
+      enhancedUrl = '';
+      mainVideo.src = originalUrl;
+      compareWrap.style.display = 'block';
+      compareSlider.style.display = 'none';
       downloadLink.style.display = 'none';
-      statusText.textContent = 'تم اختيار الفيديو. اضغط على "تحسين الجودة الآن".';
+      progressFill.style.width = '0%';
+      elapsedTimeEl.textContent = '00:00';
+      remainingTimeEl.textContent = '--:--';
+      applyLivePreviewFilter();
+      statusText.textContent = 'اختر النمط والشدة ثم اضغط "تطبيق التحسين الآن".';
     });
 
     btn.addEventListener('click', async () => {
@@ -109,57 +339,126 @@
         return;
       }
 
+      const mimeType = getSupportedMimeType();
+      if (!mimeType) {
+        statusText.textContent = 'المتصفح الحالي لا يدعم تصدير الفيديو عبر MediaRecorder.';
+        return;
+      }
+
       btn.disabled = true;
-      statusText.textContent = 'جاري معالجة الإطارات ورفع الحدة...';
+      downloadLink.style.display = 'none';
+      compareSlider.style.display = 'none';
+      progressFill.style.width = '5%';
+      statusText.textContent = 'جاري تجهيز المقطع وحساب الوقت المتبقي...';
 
       const tempVideo = document.createElement('video');
-      tempVideo.src = URL.createObjectURL(selectedFile);
+      tempVideo.src = originalUrl;
       tempVideo.muted = true;
-      await new Promise((r) => (tempVideo.onloadedmetadata = r));
+      tempVideo.playsInline = true;
 
-      const canvas = document.createElement('canvas');
-      const targetWidth = Math.min(tempVideo.videoWidth * 2, 3840);
-      const targetHeight = Math.min(tempVideo.videoHeight * 2, 2160);
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
+      try {
+        await new Promise((resolve, reject) => {
+          tempVideo.onloadedmetadata = resolve;
+          tempVideo.onerror = () => reject(new Error('تعذر تحميل الفيديو'));
+        });
 
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.filter = 'contrast(1.08) saturate(1.12)';
+        const videoDuration = isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : 15;
+        const startTime = Date.now();
+        startTimers(startTime, videoDuration);
 
-      const stream = canvas.captureStream(30);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = [];
+        const srcW = tempVideo.videoWidth || 720;
+        const srcH = tempVideo.videoHeight || 1280;
+        const scale = Math.min(1.5, 1920 / Math.max(srcW, srcH));
+        const targetW = Math.max(2, Math.round((srcW * scale) / 2) * 2);
+        const targetH = Math.max(2, Math.round((srcH * scale) / 2) * 2);
 
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
 
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        previewVideo.src = url;
-        downloadLink.href = url;
-        downloadLink.download = 'UltraHD_' + selectedFile.name.replace(/\.[^/.]+$/, '') + '.webm';
-        downloadLink.style.display = 'block';
-        statusText.textContent = 'اكتملت المعالجة! يمكنك مشاهدة النتيجة أو تحميلها.';
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.filter = buildFilterString();
+
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        let finished = false;
+        let rafId = null;
+
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (recorder.state !== 'inactive') recorder.stop();
+        };
+
+        const safetyTimer = setTimeout(finish, Math.max(65000, (videoDuration + 10) * 1000));
+
+        recorder.onstop = () => {
+          clearTimeout(safetyTimer);
+          stopTimers('00:00');
+          progressFill.style.width = '100%';
+
+          const cleanType = mimeType.split(';')[0] || 'video/webm';
+          const ext = cleanType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: cleanType });
+
+          if (!blob.size) {
+            statusText.textContent = 'تعذر إنشاء الملف؛ جرّب مقطعاً أقصر (5 إلى 15 ثانية).';
+            btn.disabled = false;
+            return;
+          }
+
+          if (enhancedUrl) URL.revokeObjectURL(enhancedUrl);
+          enhancedUrl = URL.createObjectURL(blob);
+
+          mainVideo.src = enhancedUrl;
+          mainVideo.style.filter = 'none';
+          compareSlider.value = 100;
+          compareSlider.style.display = 'block';
+
+          downloadLink.href = enhancedUrl;
+          downloadLink.download = `Winkit_${selectedMode}_${selectedFile.name.replace(/\.[^/.]+$/, '')}.${ext}`;
+          downloadLink.style.display = 'block';
+          statusText.textContent = 'اكتمل التحسين! يمكنك مقارنة النتيجة أو تحميل الفيديو الآن.';
+          btn.disabled = false;
+        };
+
+        recorder.start(250);
+        await tempVideo.play();
+
+        const step = () => {
+          if (finished) return;
+          if (tempVideo.ended) {
+            finish();
+            return;
+          }
+          ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          const pct = Math.min(99, Math.round((tempVideo.currentTime / videoDuration) * 100));
+          progressFill.style.width = `${pct}%`;
+
+          const elapsed = (Date.now() - startTime) / 1000;
+          const rem = Math.max(0, videoDuration - tempVideo.currentTime);
+          elapsedTimeEl.textContent = formatTime(elapsed);
+          remainingTimeEl.textContent = formatTime(rem);
+          statusText.textContent = `جاري تحسين الفيديو... (${pct}%)`;
+          rafId = requestAnimationFrame(step);
+        };
+
+        step();
+        tempVideo.onended = finish;
+      } catch (e) {
+        stopTimers('--:--');
+        statusText.textContent = 'حدث خطأ أثناء المعالجة؛ جرّب مقطعاً قصيراً بصيغة MP4.';
         btn.disabled = false;
-      };
-
-      recorder.start();
-      await tempVideo.play();
-
-      const drawFrame = () => {
-        if (tempVideo.paused || tempVideo.ended) {
-          recorder.stop();
-          return;
-        }
-        ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
-        requestAnimationFrame(drawFrame);
-      };
-
-      drawFrame();
+      }
     });
   </script>
 </body>
